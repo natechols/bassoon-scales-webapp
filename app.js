@@ -3,10 +3,14 @@ const $ = id => document.getElementById(id);
 
 // ---- Music ----
 // Scales start on each semitone from low B-flat (MIDI 34), numbered from 0.
-// The last one is the scale whose ninth reaches the chosen highest note.
+// The last one is the scale whose top note reaches the chosen highest note.
 const LOW = 34, HIGHEST = 77;                              // low B-flat, high F
 const FIRST_SAMPLE = 22, LAST_SAMPLE = 89;                 // an octave beyond at each end
-const PATTERN = [0, 1, 2, 3, 4, 5, 6, 7, 8, 7, 6, 5, 4, 3, 2, 1]; // up to the ninth, then down to the 2nd
+// The two ways to fill 16 beats, as scale steps above the tonic, and the beats where a slur starts.
+const CYCLES = {
+  ninth:  { steps: [0, 1, 2, 3, 4, 5, 6, 7, 8, 7, 6, 5, 4, 3, 2, 1], slurs: [0], says: 'up to the ninth and back down to the second' },
+  octave: { steps: [0, 1, 2, 3, 4, 5, 6, 7, 7, 6, 5, 4, 3, 2, 1, 0], slurs: [0, 8], says: 'up to the octave, then from the octave back down' },
+};
 const LETTERS = 'CDEFGAB', NATURAL = [0, 2, 4, 5, 7, 9, 11];
 // up: semitones above the tonic. fifths: key signature relative to the tonic's major key.
 const TYPES = {
@@ -21,7 +25,8 @@ const TYPES = {
   locrian:    { name: 'Locrian', up: [0, 1, 3, 5, 6, 8, 10], fifths: -5 },
 };
 const type = () => TYPES[$('type').value];
-const ninth = () => 12 + type().up[1];
+const cycle = () => CYCLES[$('cycle').value];
+const span = () => 12 + (cycle() === CYCLES.ninth ? type().up[1] : 0); // semitones from the tonic to the top note
 const SIGNATURES = ['Cb', 'Gb', 'Db', 'Ab', 'Eb', 'Bb', 'F', 'C', 'G', 'D', 'A', 'E', 'B', 'F#', 'C#']; // 7 flats to 7 sharps
 const SIGNS = { '-2': 'bb', '-1': 'b', 0: 'n', 1: '#', 2: '##' };
 const pretty = k => k.replace('b', '♭').replace('#', '♯');
@@ -39,36 +44,37 @@ function keyOf(n) {
 }
 const alterIn = (sig, letter) => sig > 0 ? +'FCGDAEB'.slice(0, sig).includes(letter) : -'BEADGCF'.slice(0, -sig).includes(letter);
 function midiAt(scale, step) {
-  const d = PATTERN[step], shape = step > 8 && type().down || type().up;
+  const d = cycle().steps[step], shape = step > 8 && type().down || type().up;
   return LOW + scale + shape[d % 7] + (d > 6 ? 12 : 0);
 }
 // One written note: VexFlow key such as "b/1", how far it is altered, and the sign to print.
 // No pitch repeats within a bar of the pattern, so each bar's signs stand alone.
 function written(scale, step, explicit) {
-  const k = keyOf(scale), i = k.letter + PATTERN[step], letter = LETTERS[i % 7], midi = midiAt(scale, step);
+  const k = keyOf(scale), i = k.letter + cycle().steps[step], letter = LETTERS[i % 7], midi = midiAt(scale, step);
   const octave = Math.round((LOW + scale - k.alter - NATURAL[k.letter]) / 12) - 1 + Math.floor(i / 7);
   const alter = midi - 12 * (octave + 1) - NATURAL[i % 7];
   const usual = explicit ? 0 : alterIn(k.sig, letter);
   // Melodic minor lowers its 6th and 7th coming down: always mark them, as a reminder.
-  const reminder = type().down && step > 8 && PATTERN[step] > 4 && PATTERN[step] < 7;
+  const reminder = type().down && step > 8 && cycle().steps[step] > 4 && cycle().steps[step] < 7;
   return { key: letter.toLowerCase() + '/' + octave, alter, sign: alter !== usual || reminder ? SIGNS[alter] : '', name: letter + (alter ? SIGNS[alter] : '') + octave };
 }
 const title = n => pretty(keyOf(n).name) + ' ' + type().name;
 const noteName = m => pretty(['C', 'Db', 'D', 'Eb', 'E', 'F', 'Gb', 'G', 'Ab', 'A', 'Bb', 'B'][m % 12]) + (Math.floor(m / 12) - 1);
-const lastScale = () => $('top').value - ninth() - LOW;
+const lastScale = () => $('top').value - span() - LOW;
 const nextScale = n => n >= lastScale() ? 0 : n + 1;
-// Bassoon parts move to tenor clef when they climb: here, when the ninth is above G4.
-const clefOf = n => $('clef').value === 'auto' && LOW + n + ninth() > 67 ? 'tenor' : 'bass';
+// Bassoon parts move to tenor clef when they climb: here, when the top note is above G4.
+const clefOf = n => $('clef').value === 'auto' && LOW + n + span() > 67 ? 'tenor' : 'bass';
 $('top').innerHTML = Array.from({ length: HIGHEST - 47 }, (_, i) => 48 + i).map(m =>
   `<option value="${m}">${noteName(m)}${{ 60: ', middle C', 72: ', C above middle C', 77: ', high F' }[m] || ''}</option>`).join('');
 $('top').value = 72;
 // ---- Settings, remembered in this browser ----
-const FIELDS = ['type', 'tone', 'bpm', 'a4', 'climb', 'top', 'clef', 'acc', 'vol', 'click', 'count'];
+const FIELDS = ['type', 'cycle', 'tone', 'bpm', 'a4', 'climb', 'top', 'clef', 'acc', 'vol', 'click', 'count'];
 let scale = 0;
 try {
   const s = JSON.parse(localStorage.getItem('bassoon-scales') || '{}');
   for (const f of FIELDS) if (f in s) $(f).type === 'checkbox' ? $(f).checked = s[f] : $(f).value = s[f];
   if (!TYPES[$('type').value]) $('type').value = 'major';
+  if (!CYCLES[$('cycle').value]) $('cycle').value = 'ninth';
   if (Number.isInteger(s.scale) && s.scale >= 0) scale = Math.min(s.scale, lastScale());
 } catch {}
 function save() {
@@ -87,6 +93,27 @@ function num(f) {
 // ---- Notation ----
 const VF = window.VexFlow;
 let noteEls = [];
+// Draw one slur over some notes, raised until it clears every note and stem. Returns its top.
+function slur(svg, notes, ceiling, openStart, openEnd) {
+  const tips = notes.map(n => [n.getAbsoluteX() + 6, Math.min(ceiling, n.getYs()[0] - 13, n.getStemDirection() > 0 ? n.getStemExtents().topY - 5 : 999)]);
+  if (openStart) tips.unshift([tips[0][0] - 20, tips[0][1] - 5]);
+  if (openEnd) tips.push([openEnd, tips[tips.length - 1][1] - 5]);
+  const [a, ya] = tips[0], [z, yz] = tips[tips.length - 1], cx = Math.min(40, (z - a) / 4);
+  const at = (p, q, u, t) => p * (1 - t) ** 3 + 3 * q * t * (1 - t) ** 2 + 3 * u * t * t * (1 - t);
+  let h = 18;
+  for (; h < 120; h += 2) {
+    let t = 0;
+    if (tips.every(([x, y]) => {
+      while (t < 1 && at(a, a + cx, z - cx, t) + z * t ** 3 < x) t += .01;
+      return at(ya, ya - h, yz - h, t) + yz * t ** 3 <= y + 1;
+    })) break;
+  }
+  const arc = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+  arc.setAttribute('d', `M${a} ${ya}C${a + cx} ${ya - h} ${z - cx} ${yz - h} ${z} ${yz}C${z - cx} ${yz - h - 3} ${a + cx} ${ya - h - 3} ${a} ${ya}Z`);
+  arc.setAttribute('class', 'slur');
+  svg.append(arc);
+  return Math.min(ya, yz) - h * .75 - 6;
+}
 function draw(box, k, main) {
   box.textContent = '';
   const w = box.clientWidth;
@@ -94,7 +121,7 @@ function draw(box, k, main) {
   const perRow = w < 700 ? 2 : 4, rows = 4 / perRow;
   const W = perRow === 4 ? Math.max(780, w / 1.45) : Math.max(400, w / 1.6);
   const clef = clefOf(k), explicit = $('acc').checked, key = SIGNATURES[explicit ? 7 : keyOf(k).sig + 7];
-  // Staff steps from the top line up to the ninth: leave that much more room above the staff.
+  // Staff steps from the top line up to the highest note: leave that much more room above the staff.
   const [l, o] = written(k, 8).key.split('/');
   const above = LETTERS.indexOf(l.toUpperCase()) + 7 * o - (clef === 'bass' ? 26 : 30);
   const lift = Math.max(0, above * 5 + 4), H = 128 + lift, r = new VF.Renderer(box, VF.Renderer.Backends.SVG);
@@ -124,24 +151,16 @@ function draw(box, k, main) {
       VF.Formatter.FormatAndDraw(c, st, notes);
       line.push(...notes);
     }
-    // One slur over the row, raised until it clears every note and stem.
-    const tips = line.map(n => [n.getAbsoluteX() + 6, Math.min(row * H + lift + 25, n.getYs()[0] - 13, n.getStemDirection() > 0 ? n.getStemExtents().topY - 5 : 999)]);
-    const [a, ya] = tips[0], [z, yz] = tips[tips.length - 1], cx = Math.min(40, (z - a) / 4);
-    const at = (p, q, u, t) => p * (1 - t) ** 3 + 3 * q * t * (1 - t) ** 2 + 3 * u * t * t * (1 - t);
-    let h = 18;
-    for (; h < 120; h += 2) {
-      let t = 0;
-      if (tips.every(([x, y]) => {
-        while (t < 1 && at(a, a + cx, z - cx, t) + z * t ** 3 < x) t += .01;
-        return at(ya, ya - h, yz - h, t) + yz * t ** 3 <= y + 1;
-      })) break;
-    }
-    const arc = document.createElementNS('http://www.w3.org/2000/svg', 'path');
-    arc.setAttribute('d', `M${a} ${ya}C${a + cx} ${ya - h} ${z - cx} ${yz - h} ${z} ${yz}C${z - cx} ${yz - h - 3} ${a + cx} ${ya - h - 3} ${a} ${ya}Z`);
-    arc.setAttribute('fill', 'currentColor'); arc.setAttribute('stroke', 'currentColor'); arc.setAttribute('stroke-width', '.8');
-    svg.append(arc);
+    // Slurs, split where the row breaks: a slur that carries on runs open past the row's end.
+    const base = row * perRow * 4, starts = cycle().slurs;
+    const cuts = [...new Set([base, ...starts.filter(b => b >= base && b < base + line.length)])];
+    const crests = cuts.map((from, i) => {
+      const to = cuts[i + 1] ?? base + line.length;
+      return slur(svg, line.slice(from - base, to - base), row * H + lift + 25,
+        !starts.includes(from), to < 16 && !starts.includes(to) && W - 4);
+    });
     const roof = row * H + lift + 24, floor = roof + 60; // just outside the staff
-    top = Math.min(top, Math.min(ya, yz) - h * .75 - 6, roof - 4);
+    top = Math.min(top, ...crests, roof - 4);
     for (const n of line) {
       const y = n.getYs()[0], y1 = Math.min(roof, y - 12), y2 = Math.max(floor, y + 12);
       out.push({ el: n.getSVGElement(), x: n.getAbsoluteX(), y: y1, h: y2 - y1 });
@@ -164,7 +183,7 @@ function render() {
   noteEls = draw($('cur'), shown, true);
   $('name').textContent = title(shown);
   $('range').textContent = `${pretty(written(shown, 0).name)} to ${pretty(written(shown, 8).name)}`;
-  $('cur').setAttribute('aria-label', title(shown) + ` scale in ${clefOf(shown)} clef` + ', up to the ninth and back down to the second');
+  $('cur').setAttribute('aria-label', title(shown) + ` scale in ${clefOf(shown)} clef` + `, ${cycle().says}`);
   const up = nextScale(shown), moving = $('climb').value !== '0';
   $('nextwrap').hidden = !moving;
   if (moving) {
@@ -245,14 +264,15 @@ function levels() {
   bus.gain.setTargetAtTime(($('vol').value / 100) ** 2 * 3, ctx.currentTime, .02);
   clickBus.gain.setTargetAtTime(($('click').value / 100) ** 2, ctx.currentTime, .02);
 }
-function endVoice(v, t) { v.gain.gain.setValueCurveAtTime(OUT, t, XF); v.src.stop(t + XF + .01); }
-function note(midi, t) {
-  if (voice?.midi === midi) return; // the root is already sounding: hold it
-  const src = ctx.createBufferSource(), gain = ctx.createGain(), at = t - XF / 2;
+function endVoice(v, t, fade) { v.gain.gain.setValueCurveAtTime(OUT, t, fade); v.src.stop(t + fade + .01); }
+// A tongued note leaves a short gap before it instead, as at the start of a slur.
+function note(midi, t, tongued) {
+  if (voice?.midi === midi && !tongued) return; // the root is already sounding: hold it
+  const src = ctx.createBufferSource(), gain = ctx.createGain(), rise = tongued ? .025 : XF, at = t - rise / 2;
   src.buffer = buffers[midi].buffer; src.loop = true; src.loopStart = buffers[midi].from; src.loopEnd = buffers[midi].to; src.playbackRate.value = rate();
-  gain.gain.value = 0; gain.gain.setValueCurveAtTime(IN, at, XF);
+  gain.gain.value = 0; gain.gain.setValueCurveAtTime(IN, at, rise);
   src.connect(gain).connect(bus); src.start(at, HEAD);
-  if (voice) endVoice(voice, at);
+  if (voice) tongued ? endVoice(voice, at - .05, .035) : endVoice(voice, at, XF);
   const v = voice = { src, gain, midi };
   live.add(v); src.onended = () => live.delete(v);
 }
@@ -277,7 +297,7 @@ function schedule() {
   if (nextT < ctx.currentTime - .1) nextT = ctx.currentTime + .1; // the machine slept
   while (playing && nextT < ctx.currentTime + ahead) {
     tick(nextT, step % 4 === 0);
-    if (step >= 0) note(sounding(scale, step), nextT);
+    if (step >= 0) note(sounding(scale, step), nextT, cycle().slurs.length > 1 && cycle().slurs.includes(step) && $('tone').value !== 'root');
     queue.push({ t: nextT, scale, step });
     nextT += 60 / num('bpm');
     if (++step === 16) {
@@ -321,7 +341,7 @@ function silence() {
 function stop() {
   playing = false; clearInterval(timer); silence();
   scale = shown; light(-1);
-  $('play').textContent = 'Start'; $('beat').textContent = '16 beats, slurred';
+  $('play').textContent = 'Start'; $('beat').textContent = '16 beats';
 }
 function pick(k) {
   if (playing) { silence(); queue = []; step = 0; rep = 0; nextT = Math.max(nextT, ctx.currentTime + .1); }
@@ -348,7 +368,7 @@ function changed(f) {
   if (f === 'vol' || f === 'click') levels();
   if (f === 'climb') { rep = 0; render(); }
   if (f === 'clef' || f === 'acc') render();
-  if (f === 'type') { $('msg').textContent = ''; pick(Math.min(shown, lastScale())); }
+  if (f === 'type' || f === 'cycle') { $('msg').textContent = ''; pick(Math.min(shown, lastScale())); }
   if (f === 'top') {
     $('msg').textContent = '';
     if (Math.max(scale, shown) > lastScale()) pick(Math.min(shown, lastScale())); else render();

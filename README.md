@@ -1,9 +1,8 @@
 # bassoon-scales-webapp
 Web application for bassoon scale studies
 
-It plays each scale slurred, from its tonic up to the ninth and back down to the second,
-16 beats in all, so that scales run on without a new attack. The notes are shown on screen
-and the current one is highlighted.
+It plays each scale slurred, in 16 beats, so that scales run on in steady time. The notes are
+shown on screen and the current one is highlighted.
 
 ## Run it
 
@@ -18,7 +17,9 @@ notation, and a web font.
 
 ## What it does
 
-- Scales start on low B♭ and climb by semitone until the ninth reaches the highest note you
+- Two patterns: up to the ninth and back down to the second in one long slur (1–9–1), or up
+  to the octave and back from it in two slurs (1–8, 8–1).
+- Scales start on low B♭ and climb by semitone until the top note reaches the highest note you
   choose, from C3 to high F. They can also repeat, or stay on one scale.
 - Major, melodic and harmonic minor, Dorian, Phrygian, Lydian, Mixolydian, Aeolian and Locrian.
 - You hear the written note, the scale's root held, or an octave below or above.

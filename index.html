@@ -1,11 +1,11 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
 <title>Bassoon scale practice</title>
-<meta name="claude:search" content="A practice tool for bassoon players. It plays slurred, straight-tone major, minor and modal scales from low B-flat, each up to a ninth and back in 16 beats, shows them in bass or tenor clef and highlights the note being played. Controls set the scale type, whether you hear the note, its octave or the root, the key, octave, highest note, key signature or accidentals, tempo, reference pitch, metronome and how often the scale moves up a semitone. Black notes on white music paper with a dark maple control panel.">
+<meta name="claude:search" content="A practice tool for bassoon players. It plays slurred, straight-tone major, minor and modal scales from low B-flat, up to the octave or ninth and back in 16 beats, shows them in bass or tenor clef and highlights the note being played. Controls set the scale type, whether you hear the note, its octave or the root, the key, octave, highest note, key signature or accidentals, tempo, reference pitch, metronome and how often the scale moves up a semitone. Black notes on white music paper with a navy blue control panel.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alegreya+Sans:wght@400;500;700;800&display=swap">
 <style>
-:root{color-scheme:light dark;--bg:#fff;--ink:#000;--soft:#5f4e4a;--wood:light-dark(#5b1d1a,#3b1412);--key:light-dark(#dfe2e4,#cfd3d6);--hot:#0b57d8;--glow:#dce8ff}
+:root{color-scheme:light dark;--bg:#fff;--ink:#000;--soft:#4a5468;--navy:light-dark(#13294b,#0e1f3b);--key:#fff;--hot:#0b57d8;--glow:#dce8ff}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;min-height:100vh;display:flex;flex-direction:column;background:var(--bg);color:var(--ink);font:500 17px/1.4 "Alegreya Sans",system-ui,sans-serif;overflow-x:clip}
@@ -14,7 +14,7 @@ main{flex:1;padding-block:20px 16px}
 header{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:0 24px}
 h1{font-size:18px;margin:0;color:var(--soft);font-weight:700}
 h2{font-size:clamp(34px,6vw,52px);line-height:1.05;margin:0;font-weight:800;flex-basis:100%}
-#range{color:var(--soft);margin-bottom:10px}#octs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-bottom:16px}button:disabled{opacity:.4;cursor:default}
+
 #beat{color:var(--soft);font-variant-numeric:tabular-nums}
 .staff svg{display:block;width:100%;height:auto;overflow:visible}
 :where(.staff .vf-stavenote path){stroke:currentColor}
@@ -22,56 +22,69 @@ h2{font-size:clamp(34px,6vw,52px);line-height:1.05;margin:0;font-weight:800;flex
 .staff .glow{fill:var(--glow);stroke:none}
 #nextwrap{margin-top:8px}#nextwrap .staff{max-width:760px}
 #nextwrap p{margin:0;color:var(--soft)}
-.panel{background:var(--wood);color:#fff;padding-block:18px max(18px,env(safe-area-inset-bottom))}
-#keys{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:6px;margin-bottom:6px}
+.staff .slur{fill:currentColor;stroke:currentColor;stroke-width:.8}
+.panel{background:var(--navy);color:#fff;padding-bottom:max(18px,env(safe-area-inset-bottom))}
 button,select,input{font:inherit;color:inherit}
-button{cursor:pointer;border:0;min-height:44px;border-radius:22px;background:#ffffff1f;font-weight:700;padding:0}
-button:hover{background:#ffffff38}
-#keys [aria-pressed=true],#octs [aria-pressed=true]{background:var(--key);color:#1d1413}
+button{cursor:pointer;border:0;min-height:44px;border-radius:8px;background:#ffffff1a;font-weight:700;padding:0}
+button:hover{background:#ffffff33}
 :focus-visible{outline:3px solid #9cc3ff;outline-offset:2px}
-.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 28px;margin-bottom:16px}
-.row{display:grid;grid-template-columns:150px repeat(3,minmax(0,1fr));gap:16px 28px;align-items:start}
-#play{background:var(--key);color:#1d1413;font-size:21px;font-weight:800;min-height:64px;border-radius:32px;align-self:center}
-#play:disabled{opacity:.6;cursor:default}
-label,.lab{display:block}
-.num{display:grid;grid-template-columns:44px minmax(60px,88px) 44px;gap:6px;margin-top:4px}
-.num input,select{width:100%;height:44px;border:1px solid #ffffff66;border-radius:8px;background:#00000040;font-size:20px;font-weight:700;text-align:center}
-select{font-size:17px;text-align:left;padding-inline:10px;margin-top:4px}option{color:#1d1413;background:#fff}
-input[type=range]{width:100%;height:44px;accent-color:#dfe2e4;margin:0}
-.num input::-webkit-inner-spin-button{display:none}.num input{appearance:textfield}
-.mix{grid-column:2/-1;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px 28px}
-.chk{display:flex;gap:10px;align-items:center;min-height:44px;align-self:end}.chk input{width:22px;height:22px;accent-color:#dfe2e4}
-small{display:block;font-size:14px;color:#e9d5d0;margin-top:14px}small a{color:inherit}
+button:disabled{opacity:.4;cursor:default}
+.panel [aria-pressed=true],#play{background:var(--key);color:var(--navy)}
+#play{font-size:21px;font-weight:800;min-height:56px;border-radius:28px}
+.group{border-top:1px solid #ffffff2e;padding-block:14px 18px}
+.go{display:grid;grid-template-columns:200px auto minmax(0,1fr) auto;gap:14px 32px;align-items:end;border:0;padding-top:20px}
+.pair{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,2fr);gap:0 48px;border-top:1px solid #ffffff2e}.pair .group{border:0}
+h3{font-size:19px;line-height:1.2;font-weight:800;margin:0 0 8px}
+.f4,.f3,.f2{display:grid;gap:12px 20px;align-items:end}
+.f4{grid-template-columns:repeat(4,minmax(0,1fr))}.f3{grid-template-columns:minmax(0,1.2fr) auto minmax(0,1fr)}.f2{grid-template-columns:minmax(0,1fr)}
+label{display:block;font-size:16px;color:#d3ddee}
+select,.num input{width:100%;height:44px;border:1px solid #ffffff59;border-radius:8px;background:#ffffff12;color:#fff;font-weight:700;margin-top:4px}
+select{font-size:17px;padding-inline:10px}option{color:#13294b;background:#fff}
+.num{display:grid;grid-template-columns:44px 76px 44px;gap:6px;margin-top:4px}
+.num input{font-size:20px;text-align:center;margin:0;appearance:textfield}.num input::-webkit-inner-spin-button{display:none}
+input[type=range]{display:block;width:100%;height:44px;accent-color:#fff;margin:4px 0 0}
+.chk{display:flex;gap:10px;align-items:center;min-height:44px;color:#fff}.chk input{flex:none;width:22px;height:22px;accent-color:#fff;margin:0}
+#keys,#octs{display:grid;gap:6px}#keys{grid-template-columns:repeat(12,minmax(0,1fr));margin:14px 0 6px}#octs{grid-template-columns:repeat(3,minmax(0,1fr))}
+#range{color:var(--soft);margin-bottom:10px}
+small{display:block;font-size:14px;color:#b9c6dc;border-top:1px solid #ffffff2e;padding-top:14px}small a{color:inherit}
 #msg:empty{display:none}#msg{margin:8px 0;font-weight:700}
-@media(max-width:480px){.two{grid-template-columns:minmax(0,1fr)}}
-@media(max-width:760px){#keys{grid-template-columns:repeat(6,minmax(0,1fr))}.row{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 20px}#play,.mix,.wide,.mix div{grid-column:1/-1}#octs button{font-size:15px;white-space:nowrap}.mix{grid-template-columns:repeat(2,minmax(0,1fr))}.chk{grid-column:1/-1}.num{grid-template-columns:44px minmax(0,1fr) 44px}}
+@media(max-width:860px){.go{grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 20px}#play,.go .chk{grid-column:1/-1}#nextwrap .staff{max-width:max(70%,340px)}.f4{grid-template-columns:repeat(2,minmax(0,1fr))}.pair{display:block;border:0}.pair .group{border-top:1px solid #ffffff2e}#keys{grid-template-columns:repeat(6,minmax(0,1fr))}}
+@media(max-width:520px){.f4,.f3{grid-template-columns:minmax(0,1fr)}.num{grid-template-columns:44px minmax(0,1fr) 44px}#octs button{font-size:15px}}
 </style></head><body>
 <main>
-<header><h1>Bassoon scale practice</h1><span id="beat">16 beats, slurred</span><h2 id="name">B♭ major</h2><span id="range"></span></header>
+<header><h1>Bassoon scale practice</h1><span id="beat">16 beats</span><h2 id="name">B♭ major</h2><span id="range"></span></header>
 <p id="msg" role="status"></p>
 <div id="cur" class="staff" role="img"></div>
 <div id="nextwrap"><p id="nextname"></p><div id="next" class="staff" role="img"></div></div>
 </main>
 <section class="panel" aria-label="Controls"><div class="in">
-<div class="two">
-<div><label for="type">Scale</label><select id="type"><option value="major">Major</option><option value="melodic">Melodic minor</option><option value="harmonic">Harmonic minor</option><option value="dorian">Dorian</option><option value="phrygian">Phrygian</option><option value="lydian">Lydian</option><option value="mixolydian">Mixolydian</option><option value="aeolian">Aeolian (natural minor)</option><option value="locrian">Locrian</option></select></div>
-<div><label for="tone">Tone you hear</label><select id="tone"><option value="note">The written note</option><option value="root">Root of the scale, held</option><option value="below">An octave below</option><option value="above">An octave above</option></select></div>
-</div>
-<div id="keys" role="group" aria-label="Scale"></div>
-<div id="octs" role="group" aria-label="Octave"><button data-o="0">Low octave</button><button data-o="1">Middle octave</button><button data-o="2">High octave</button></div>
-<div class="row">
+<div class="group go">
 <button id="play" disabled>Loading</button>
-<div><label for="bpm">Tempo, beats per minute</label><div class="num"><button data-f="bpm" data-d="-2" aria-label="Slower">−</button><input id="bpm" type="number" inputmode="numeric" min="20" max="200" value="60"><button data-f="bpm" data-d="2" aria-label="Faster">+</button></div></div>
-<div><label for="a4">Reference pitch, A in Hz</label><div class="num"><button data-f="a4" data-d="-1" aria-label="Lower pitch">−</button><input id="a4" type="number" inputmode="numeric" min="415" max="466" value="440"><button data-f="a4" data-d="1" aria-label="Higher pitch">+</button></div></div>
-<div class="wide"><label for="climb">After each scale</label><select id="climb"><option value="1">Move up a semitone</option><option value="2">Play twice, then move up</option><option value="4">Play 4 times, then move up</option><option value="0">Stay on this scale</option></select></div>
-<div class="mix">
-<div><label for="top">Highest note</label><select id="top"></select></div>
-<div><label for="clef">Clef</label><select id="clef"><option value="auto">Tenor clef when high</option><option value="bass">Always bass clef</option></select></div>
-<label class="chk"><input id="count" type="checkbox" checked>Four-beat count-in</label>
-<label>Bassoon volume<input id="vol" type="range" min="0" max="100" value="80"></label>
+<div><label for="bpm">Tempo (BPM)</label><div class="num"><button data-f="bpm" data-d="-2" aria-label="Slower">−</button><input id="bpm" type="number" inputmode="numeric" min="20" max="200" value="60"><button data-f="bpm" data-d="2" aria-label="Faster">+</button></div></div>
 <label>Metronome volume<input id="click" type="range" min="0" max="100" value="40"></label>
+<label class="chk"><input id="count" type="checkbox" checked>Four-beat count-in</label>
+</div>
+<section class="group"><h3>Scale</h3>
+<div class="f4">
+<div><label for="type">Type</label><select id="type"><option value="major">Major</option><option value="melodic">Melodic minor</option><option value="harmonic">Harmonic minor</option><option value="dorian">Dorian</option><option value="phrygian">Phrygian</option><option value="lydian">Lydian</option><option value="mixolydian">Mixolydian</option><option value="aeolian">Aeolian (natural minor)</option><option value="locrian">Locrian</option></select></div>
+<div><label for="cycle">Pattern</label><select id="cycle"><option value="ninth">1–9–1, one long slur</option><option value="octave">1–8, 8–1, two slurs</option></select></div>
+<div><label for="climb">After each scale</label><select id="climb"><option value="1">Move up a semitone</option><option value="2">Play twice, then move up</option><option value="4">Play 4 times, then move up</option><option value="0">Stay on this scale</option></select></div>
+<div><label for="top">Highest note</label><select id="top"></select></div>
+</div>
+<div id="keys" role="group" aria-label="Starting note"></div>
+<div id="octs" role="group" aria-label="Octave"><button data-o="0">Low octave</button><button data-o="1">Middle octave</button><button data-o="2">High octave</button></div>
+</section>
+<div class="pair">
+<section class="group"><h3>Bassoon sound</h3><div class="f3">
+<div><label for="tone">Tone you hear</label><select id="tone"><option value="note">The written note</option><option value="root">Root of the scale, held</option><option value="below">An octave below</option><option value="above">An octave above</option></select></div>
+<div><label for="a4">Reference A (Hz)</label><div class="num"><button data-f="a4" data-d="-1" aria-label="Lower pitch">−</button><input id="a4" type="number" inputmode="numeric" min="415" max="466" value="440"><button data-f="a4" data-d="1" aria-label="Higher pitch">+</button></div></div>
+<label>Volume<input id="vol" type="range" min="0" max="100" value="80"></label>
+</div></section>
+<section class="group"><h3>Notation</h3><div class="f2">
+<div><label for="clef">Clef</label><select id="clef"><option value="auto">Tenor clef when high</option><option value="bass">Always bass clef</option></select></div>
 <label class="chk"><input id="acc" type="checkbox">Accidentals, no key signature</label>
-</div></div>
+</div></section>
+</div>
 <small>Space starts and stops. Bassoon samples adapted from the <a href="https://github.com/gleitz/midi-js-soundfonts">Musyng Kite soundfont</a>, <a href="https://creativecommons.org/licenses/by-sa/3.0/">CC BY-SA 3.0</a>: trimmed, retuned, levelled and smoothed to a straight tone.</small>
 </div></section>
 <script src="https://cdn.jsdelivr.net/npm/vexflow@5.0.0/build/cjs/vexflow-bravura.js"></script>
