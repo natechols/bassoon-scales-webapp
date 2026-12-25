@@ -68,7 +68,7 @@ $('top').innerHTML = Array.from({ length: HIGHEST - 47 }, (_, i) => 48 + i).map(
   `<option value="${m}">${noteName(m)}${{ 60: ', middle C', 72: ', C above middle C', 77: ', high F' }[m] || ''}</option>`).join('');
 $('top').value = 72;
 // ---- Settings, remembered in this browser ----
-const FIELDS = ['type', 'cycle', 'tone', 'bpm', 'a4', 'climb', 'top', 'clef', 'acc', 'vol', 'click', 'count'];
+const FIELDS = ['type', 'cycle', 'tone', 'bpm', 'a4', 'climb', 'top', 'clef', 'acc', 'ahead', 'vol', 'click', 'count'];
 let scale = 0;
 try {
   const s = JSON.parse(localStorage.getItem('bassoon-scales') || '{}');
@@ -184,7 +184,7 @@ function render() {
   $('name').textContent = title(shown);
   $('range').textContent = `${pretty(written(shown, 0).name)} to ${pretty(written(shown, 8).name)}`;
   $('cur').setAttribute('aria-label', title(shown) + ` scale in ${clefOf(shown)} clef` + `, ${cycle().says}`);
-  const up = nextScale(shown), moving = $('climb').value !== '0';
+  const up = nextScale(shown), moving = $('climb').value !== '0' && $('ahead').checked;
   $('nextwrap').hidden = !moving;
   if (moving) {
     $('nextname').textContent = 'Next: ' + title(up) + (up ? '' : ', back at the bottom');
@@ -367,7 +367,7 @@ function changed(f) {
   if (f === 'a4') for (const v of live) v.src.playbackRate.setTargetAtTime(rate(), ctx.currentTime, .02);
   if (f === 'vol' || f === 'click') levels();
   if (f === 'climb') { rep = 0; render(); }
-  if (f === 'clef' || f === 'acc') render();
+  if (f === 'clef' || f === 'acc' || f === 'ahead') render();
   if (f === 'type' || f === 'cycle') { $('msg').textContent = ''; pick(Math.min(shown, lastScale())); }
   if (f === 'top') {
     $('msg').textContent = '';

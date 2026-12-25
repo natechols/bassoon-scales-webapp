@@ -25,6 +25,7 @@ notation, and a web font.
 - You hear the written note, the scale's root held, or an octave below or above.
 - Tempo from 20 to 200 BPM, and reference pitch from A=415 to 466.
 - Key signature or explicit accidentals; tenor clef for high scales, or bass clef throughout.
+- An optional preview of the next scale.
 - Settings are remembered in the browser.
 
 ## Files

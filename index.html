@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
 <title>Bassoon scale practice</title>
-<meta name="claude:search" content="A practice tool for bassoon players. It plays slurred, straight-tone major, minor and modal scales from low B-flat, up to the octave or ninth and back in 16 beats, shows them in bass or tenor clef and highlights the note being played. Controls set the scale type, whether you hear the note, its octave or the root, the key, octave, highest note, key signature or accidentals, tempo, reference pitch, metronome and how often the scale moves up a semitone. Black notes on white music paper with a navy blue control panel.">
+<meta name="claude:search" content="A practice tool for bassoon players. It plays slurred, straight-tone major, minor and modal scales from low B-flat, up to the octave or ninth and back in 16 beats, shows them in bass or tenor clef and highlights the note being played. Controls set the scale type, whether you hear the note, its octave or the root, the key, octave, highest note, key signature or accidentals, a preview of the next scale, tempo, reference pitch, metronome and how often the scale moves up a semitone. Black notes on white music paper with a navy blue control panel.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alegreya+Sans:wght@400;500;700;800&display=swap">
 <style>
@@ -36,7 +36,7 @@ button:disabled{opacity:.4;cursor:default}
 .pair{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,2fr);gap:0 48px;border-top:1px solid #ffffff2e}.pair .group{border:0}
 h3{font-size:19px;line-height:1.2;font-weight:800;margin:0 0 8px}
 .f4,.f3,.f2{display:grid;gap:12px 20px;align-items:end}
-.f4{grid-template-columns:repeat(4,minmax(0,1fr))}.f3{grid-template-columns:minmax(0,1.2fr) auto minmax(0,1fr)}.f2{grid-template-columns:minmax(0,1fr)}
+.f4{grid-template-columns:repeat(4,minmax(0,1fr))}.f3{grid-template-columns:minmax(0,1.2fr) auto minmax(0,1fr)}.f2{grid-template-columns:minmax(0,1fr);gap:4px}
 label{display:block;font-size:16px;color:#d3ddee}
 select,.num input{width:100%;height:44px;border:1px solid #ffffff59;border-radius:8px;background:#ffffff12;color:#fff;font-weight:700;margin-top:4px}
 select{font-size:17px;padding-inline:10px}option{color:#13294b;background:#fff}
@@ -83,6 +83,7 @@ small{display:block;font-size:14px;color:#b9c6dc;border-top:1px solid #ffffff2e;
 <section class="group"><h3>Notation</h3><div class="f2">
 <div><label for="clef">Clef</label><select id="clef"><option value="auto">Tenor clef when high</option><option value="bass">Always bass clef</option></select></div>
 <label class="chk"><input id="acc" type="checkbox">Accidentals, no key signature</label>
+<label class="chk"><input id="ahead" type="checkbox" checked>Show the next scale</label>
 </div></section>
 </div>
 <small>Space starts and stops. Bassoon samples adapted from the <a href="https://github.com/gleitz/midi-js-soundfonts">Musyng Kite soundfont</a>, <a href="https://creativecommons.org/licenses/by-sa/3.0/">CC BY-SA 3.0</a>: trimmed, retuned, levelled and smoothed to a straight tone.</small>
