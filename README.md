@@ -1,8 +1,10 @@
 # bassoon-scales-webapp
-Web application for bassoon scale studies
+Web application for bassoon scale studies.
 
 It plays each scale slurred, in 16 beats, so that scales run on in steady time. The notes are
 shown on screen and the current one is highlighted.
+
+Written by Claude Opus 5.6.  This work is in the public domain except for the sound samples as noted below.
 
 ## Run it
 
